@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>归途 · 调查档案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'Courier New', '华文楷书', 'KaiTi', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 12px;
+            border: 1px solid #3a2a1a;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #5a4a35;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #cc4444;
+            font-size: 2rem;
+            letter-spacing: 8px;
+            font-family: '华文楷书', 'KaiTi', cursive;
+            text-shadow: 0 0 10px rgba(204,68,68,0.3);
+        }
+        .header p {
+            color: #aa5555;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* 视频区域 */
+        .video-area {
+            margin-bottom: 25px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #aa5555;
+            background: #000;
+        }
+        video {
+            display: block;
+            width: 100%;
+            background: #000;
+        }
+
+        .search-area {
+            background: #0f0f0f;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a2a;
+        }
+        .search-label {
+            color: #cc5555;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        .search-box input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #8a4a4a;
+            padding: 12px 15px;
+            color: #dd6666;
+            font-family: monospace;
+            font-size: 1rem;
+            border-radius: 6px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .search-box input:focus {
+            border-color: #cc4444;
+            box-shadow: 0 0 10px rgba(204,68,68,0.2);
+        }
+        .search-box button {
+            background: #3a2a1a;
+            border: 1px solid #aa5555;
+            color: #dd6666;
+            padding: 12px 25px;
+            font-family: monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        .search-box button:hover {
+            background: #5a4a35;
+            color: #ff8888;
+        }
+        .error-msg {
+            color: #ff6666;
+            font-size: 0.75rem;
+            margin-top: 10px;
+            font-family: monospace;
+        }
+
+        .pages-container {
+            position: relative;
+            margin-top: 20px;
+            min-height: 500px;
+        }
+        .diary-page {
+            background: #0f0f0f;
+            border-left: 3px solid #cc4444;
+            padding: 25px;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .diary-page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .page-title {
+            color: #dd6666;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #aa5555;
+        }
+        .page-content {
+            color: #dd8888;
+            line-height: 1.9;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+        .evidence-box {
+            background: #0a0a0a;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #aa5555;
+            border-radius: 6px;
+            color: #dd8888;
+        }
+        .btn-stack {
+            background: #3a2a1a;
+            border: 1px solid #aa5555;
+            color: #dd6666;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-family: monospace;
+            margin-top: 10px;
+        }
+        .btn-stack:hover {
+            background: #5a4a35;
+            color: #ff8888;
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #3a2a2a;
+        }
+        .page-nav button {
+            background: #2a1a1a;
+            border: 1px solid #aa5555;
+            color: #dd6666;
+            padding: 6px 14px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .page-nav button:hover {
+            background: #4a3a2a;
+            color: #ff8888;
+        }
+        .page-indicator {
+            color: #cc6666;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .countdown-area {
+            background: #0a0a0a;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            margin-top: 30px;
+            border: 1px solid #3a2a2a;
+        }
+        .countdown-label {
+            color: #aa5555;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+        }
+        .countdown-timer {
+            color: #dd6666;
+            font-size: 2rem;
+            font-family: monospace;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: all 0.3s ease;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #3a2a2a;
+            font-size: 0.6rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>◉ 归 途 ◉</h1>
+        <p>青溪村 · 1997年8月</p>
+    </div>
+
+    <!-- 视频区域 - 放在搜索框之前 -->
+    <div class="video-area">
+        <video id="introVideo" width="100%" controls autoplay muted>
+            <source src="5月1日剧本杀开始视频.mp4" type="video/mp4">
+            您的浏览器不支持视频播放
+        </video>
+    </div>
+
+    <div class="search-area">
+        <div class="search-label">🔍 输入关键词解锁调查内容</div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="输入关键词..." autocomplete="off">
+            <button id="searchBtn">搜索</button>
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <div class="pages-container" id="pagesContainer"></div>
+
+    <div class="page-nav" id="pageNav" style="display: none;">
+        <button id="prevPageBtn">◀ 上一页</button>
+        <span class="page-indicator" id="pageIndicator">第 1 / 1 页</span>
+        <button id="nextPageBtn">下一页 ▶</button>
+    </div>
+
+    <div class="countdown-area">
+        <div class="countdown-label">◉ 距离归途 ◉</div>
+        <div class="countdown-timer" id="countdown">--天 --时 --分 --秒</div>
+    </div>
+
+    <footer>深夜调查 · 请保持安静</footer>
+</div>
+
+<script>
+    // ==================== 案件关键词（前5个） ====================
+    const caseKeywords = {
+        '1997': {
+            title: '📰 1997年 · 青溪村沈家失踪案',
+            content: `1997年8月15日，青溪村沈家四口失踪：沈明远、王秀兰、念念（12岁）、沈小雨（5岁）。\n\n现场留下一张全家福，四人背影，站在村口老槐树下。照片背面写着：“1997.8.15 最后一天”。\n\n警方在老槐树下发现五个纸人，四个有名字，一个空白。村中老人回忆，1948年也发生过类似的事。`,
+            type: 'case'
+        },
+        '最后一天': {
+            title: '📜 1948年 · 青溪村苏家失踪案',
+            content: `1948年8月15日，苏家五口失踪：苏德厚、王氏、苏建国、苏建军、苏晚（7岁）。\n\n现场留下一张全家福，五人背影，站在村口老槐树下。照片背面写着：“1948.8.15 归途”。\n\n老槐树下发现五个纸人，四个有名字，一个空白。空白纸人被烧毁大半，残片上有一个字。\n\n🔥 纸人残片：残片上隐约可见半个“女”字。`,
+            type: 'case'
+        },
+        '红裙子': {
+            title: '🔮 照片叠加 · 归途理论',
+            content: `<button class="btn-stack" id="stackBtn">📸 点击叠加照片（1948 / 1976 / 1997）</button>
+<div id="stackResult" style="margin-top: 15px; color: #dd8888; display: none;"></div>`,
+            type: 'interactive'
+        },
+        '归途': {
+            title: '📝 周远的调查笔记',
+            content: `“我叫周远。2004年我也收到过一本日记。\n\n老槐树是阴阳交界的地方。1948年封印破了。苏晚在树下刻字许愿，树流血了。她消失了，变成了归途。\n\n她的爷爷——一直在树的那边。他想告诉她：别等了。我一直在。但他过不来。\n\n要找到结束这一切的方法，需要知道第一个被带走的人的名字。”`,
+            type: 'note'
+        },
+        '沈归': {
+            title: '📦 闲鱼 · 后续信息',
+            content: `在闲鱼确认收货后的24小时内，会收到一条信息。`,
+            type: 'clue'
+        }
+    };
+
+    // ==================== 补充日记关键词（5个） ====================
+    const supplementKeywords = {
+        '族谱': {
+            title: '📎 念念的补充笔记（一）',
+            content: `我查了村里的族谱。\n\n爷爷那一辈，有一个人叫“沈归”。他是爷爷的弟弟。族谱上写着：“1948年，中元节，于村口老槐树下走失，不知所踪。”\n\n“最后一天”不是日期。是一个人的名字。\n\n族谱最后一行写着：“小晚，1948年中元节，于老槐树下走失。”\n\n下一页被人撕掉了。撕掉的那页原本写的是什么？`,
+            type: 'supplement'
+        },
+        '纸人': {
+            title: '📎 念念的补充笔记（二）',
+            content: `我画了一张图，把纸人的位置记下来。\n\n五个纸人围着树。四个有名字的朝内，面朝树。空白的朝外，面朝外。\n\n为什么空白的朝外？是不是它要“出去”？还是它要“等人来”？\n\n妹妹说，那个姐姐等了好久。等的是谁？`,
+            type: 'supplement'
+        },
+        '苏晚': {
+            title: '📎 念念的补充笔记（三）',
+            content: `我打听到了一些关于小晚的事。\n\n1948年，小晚7岁。她爸妈说去镇上买东西，让她在老槐树下等着。他们再也没有回来。\n\n她在树下等了一夜。第二天，她也不见了。没有人去找她。\n\n村里最老的人说过一句话：“那棵树下面没有东西。那棵树就是小晚。她自己把自己困在那里了。”\n\n小晚的爷爷在她失踪前几个月去世了。她是不是在等爷爷？`,
+            type: 'supplement'
+        },
+        '爷爷': {
+            title: '📎 念念的补充笔记（四）',
+            content: `我找到了一些关于小晚爷爷的线索。\n\n小晚的爷爷叫老陈。他走的那天，小晚送他到村口。他说：“小晚，爷爷去那边看看，很快就回来。”\n\n他再也没有回来。\n\n但有人说，老陈死后，有人在老槐树下见过他。不是人。是影子。他的影子站在树下，面朝村里，一动不动。\n\n他在等什么？还是说——他一直在？`,
+            type: 'supplement'
+        },
+        '念念': {
+            title: '📎 念念的补充笔记（五）',
+            content: `这些事是我后来才想明白的。\n\n1997年8月15日，归途执行。它带走了我的爸妈和妹妹。留下了我。\n\n我被留下了。\n\n归途给了我一个信息：写日记，否则就会忘记最重要的人。\n\n我害怕忘记妹妹的脸。所以我写了。\n\n这是我的日记。你正在看的这本。\n\n有人说，如果你去那棵树下，对小晚说“你不是一个人”，她就会停下来。\n\n我不知道。我没有试过。我害怕。`,
+            type: 'supplement'
+        }
+    };
+
+    // 最终关键词内容
+    const finalPage = {
+        title: '🕯️ 最后的提示',
+        content: `你已经知道了沈归。\n\n日记第18页有一行被划掉的字：“小晚，爷爷在。”\n\n那不是念念写的。那是爷爷写的。他在每一本日记里都留下了痕迹。\n\n如果你去那棵树下，对苏晚说“你不是一个人”，她就会停下来。`,
+        type: 'final'
+    };
+
+    // 隐藏线索关键词
+    const hiddenClue = {
+        '青溪家园小区': {
+            title: '🏠 青溪家园 · 日记的发现',
+            content: `在青溪家园的一间房间里，新来的住户发现了一本看上去有些年头的日记本。为了将它保留下来，日记内容以新的形式扫描到了一个网页上。\n\n你可以访问：<a href="https://yidexu2-max.github.io/comeback/" target="_blank" class="external-link" style="color:#ff8888; text-decoration:underline;">https://yidexu2-max.github.io/comeback/</a>`,
+            type: 'clue'
+        }
+    };
+
+    let unlockedKeywords = new Set();
+    let unlockedPages = [];
+    let currentPageIndex = 0;
+    let finalUnlocked = false;
+
+    // 倒计时
+    let targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 7);
+
+    function updateCountdown() {
+        const now = new Date();
+        const diff = targetDate - now;
+        
+        if (diff <= 0) {
+            document.getElementById('countdown').innerHTML = '00天 00时 00分 00秒';
+            return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+        const minutes = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
+        const seconds = Math.floor((diff % (60 * 1000)) / 1000);
+        
+        document.getElementById('countdown').innerHTML = `${days}天 ${hours}时 ${minutes}分 ${seconds}秒`;
+        
+        if (finalUnlocked) {
+            document.getElementById('countdown').style.color = '#ff6666';
+        }
+    }
+    
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    function renderCurrentPage() {
+        if (unlockedPages.length === 0) {
+            document.getElementById('pagesContainer').innerHTML = '<div class="diary-page active" style="color:#aa5555; text-align:center;">暂无解锁内容<br>请输入关键词开始调查</div>';
+            document.getElementById('pageNav').style.display = 'none';
+            return;
+        }
+        
+        const page = unlockedPages[currentPageIndex];
+        const container = document.getElementById('pagesContainer');
+        
+        let contentHtml = '';
+        if (page.type === 'interactive') {
+            contentHtml = page.content;
+        } else {
+            contentHtml = page.content.replace(/\n/g, '<br>');
+        }
+        
+        container.innerHTML = `
+            <div class="diary-page active">
+                <div class="page-title">${page.title}</div>
+                <div class="page-content">${contentHtml}</div>
+                <div style="margin-top:20px; text-align:right; color:#aa5555; font-size:0.7rem;">— 已解锁 —</div>
+            </div>
+        `;
+        
+        const pageNav = document.getElementById('pageNav');
+        const pageIndicator = document.getElementById('pageIndicator');
+        
+        if (unlockedPages.length > 1) {
+            pageNav.style.display = 'flex';
+            pageIndicator.innerHTML = `第 ${currentPageIndex + 1} / ${unlockedPages.length} 页`;
+        } else {
+            pageNav.style.display = 'flex';
+            pageIndicator.innerHTML = `第 1 / 1 页`;
+        }
+        
+        if (page.type === 'interactive') {
+            setTimeout(() => {
+                const stackBtn = document.getElementById('stackBtn');
+                if (stackBtn && !stackBtn.hasListener) {
+                    stackBtn.addEventListener('click', function() {
+                        const resultDiv = document.getElementById('stackResult');
+                        resultDiv.style.display = 'block';
+                        resultDiv.innerHTML = '📸 叠加完成...<br><br>';
+                        setTimeout(() => {
+                            resultDiv.innerHTML += '每一张照片里，站在最右边、穿红裙子的小女孩，姿势完全一样。<br>';
+                            resultDiv.innerHTML += '1948年是苏晚。1976年是王小禾。1997年是沈小雨。<br>';
+                            resultDiv.innerHTML += '<span style="color:#ff8888;">不是同一个人。是同一个“东西”。</span>';
+                        }, 300);
+                    });
+                    stackBtn.hasListener = true;
+                }
+            }, 50);
+        }
+    }
+
+    function nextPage() {
+        if (unlockedPages.length === 0) return;
+        if (currentPageIndex < unlockedPages.length - 1) {
+            currentPageIndex++;
+            renderCurrentPage();
+        }
+    }
+    
+    function prevPage() {
+        if (unlockedPages.length === 0) return;
+        if (currentPageIndex > 0) {
+            currentPageIndex--;
+            renderCurrentPage();
+        }
+    }
+
+    function addUnlockedPage(keyword, pageData) {
+        if (!unlockedKeywords.has(keyword)) {
+            unlockedKeywords.add(keyword);
+            unlockedPages.push({
+                title: pageData.title,
+                content: pageData.content,
+                type: pageData.type
+            });
+            currentPageIndex = unlockedPages.length - 1;
+            renderCurrentPage();
+        }
+    }
+
+    function accelerateCountdown() {
+        const newTarget = new Date();
+        newTarget.setHours(newTarget.getHours() + 23);
+        newTarget.setMinutes(newTarget.getMinutes() + 59);
+        newTarget.setSeconds(newTarget.getSeconds() + 59);
+        targetDate = newTarget;
+        document.getElementById('countdown').style.animation = 'none';
+        setTimeout(() => {
+            document.getElementById('countdown').style.animation = '';
+        }, 10);
+    }
+
+    function unlockFinalPage() {
+        if (!finalUnlocked) {
+            finalUnlocked = true;
+            accelerateCountdown();
+            unlockedPages.push({
+                title: finalPage.title,
+                content: finalPage.content,
+                type: 'final'
+            });
+            currentPageIndex = unlockedPages.length - 1;
+            renderCurrentPage();
+        }
+    }
+
+    function handleSearch() {
+        const input = document.getElementById('searchInput').value.trim();
+        const errorMsg = document.getElementById('errorMsg');
+        
+        if (!input) {
+            errorMsg.innerText = '请输入关键词';
+            return;
+        }
+        
+        if (hiddenClue[input]) {
+            if (!unlockedKeywords.has(input)) {
+                addUnlockedPage(input, hiddenClue[input]);
+                errorMsg.innerText = '';
+                document.getElementById('searchInput').value = '';
+            } else {
+                errorMsg.innerText = `“${input}”已解锁，可查看已有页面`;
+            }
+            return;
+        }
+        
+        if (input === '你不是一个人') {
+            const requiredCaseKeys = new Set(['1997', '最后一天', '红裙子', '归途', '沈归']);
+            let allUnlocked = true;
+            for (let key of requiredCaseKeys) {
+                if (!unlockedKeywords.has(key)) {
+                    allUnlocked = false;
+                    break;
+                }
+            }
+            if (allUnlocked) {
+                if (!finalUnlocked) {
+                    unlockFinalPage();
+                    errorMsg.innerText = '';
+                    document.getElementById('searchInput').value = '';
+                } else {
+                    errorMsg.innerText = '最终内容已解锁';
+                }
+            } else {
+                errorMsg.innerText = '你还没有权限查看本条信息。请先解锁前5个关键词。';
+            }
+            return;
+        }
+        
+        if (caseKeywords[input]) {
+            if (input === '沈归') {
+                if (!unlockedKeywords.has('归途')) {
+                    errorMsg.innerText = '你还没有权限查看本条信息';
+                    return;
+                }
+            }
+            if (!unlockedKeywords.has(input)) {
+                addUnlockedPage(input, caseKeywords[input]);
+                errorMsg.innerText = '';
+                document.getElementById('searchInput').value = '';
+            } else {
+                errorMsg.innerText = `“${input}”已解锁，可查看已有页面`;
+            }
+            return;
+        }
+        
+        if (supplementKeywords[input]) {
+            if (!unlockedKeywords.has(input)) {
+                addUnlockedPage(input, supplementKeywords[input]);
+                errorMsg.innerText = '';
+                document.getElementById('searchInput').value = '';
+            } else {
+                errorMsg.innerText = `“${input}”已解锁，可查看已有页面`;
+            }
+            return;
+        }
+        
+        errorMsg.innerText = `“${input}”未找到相关内容`;
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', handleSearch);
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') handleSearch();
+    });
+    document.getElementById('prevPageBtn').addEventListener('click', prevPage);
+    document.getElementById('nextPageBtn').addEventListener('click', nextPage);
+
+    console.log('%c你身后有人', 'color: #ff6666; font-size: 16px; font-family: monospace;');
+    console.log('%c她1948年就在这里了', 'color: #ff8888; font-size: 14px;');
+</script>
+</body>
+</html>
